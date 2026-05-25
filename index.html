@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ドラクエ呪文クイズ</title>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+ crossorigin="anonymous"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Hiragino Sans","Yu Gothic",sans-serif;
+  background:linear-gradient(135deg,#111827,#1e3a8a,#0f172a);
+  color:#fff;
+  min-height:100vh;
+}
+header{
+  text-align:center;
+  padding:28px 16px;
+}
+header h1{
+  margin:0;
+  font-size:30px;
+}
+header p{
+  color:#cbd5e1;
+}
+.container{
+  max-width:760px;
+  margin:auto;
+  padding:16px;
+}
+.card{
+  background:rgba(15,23,42,.92);
+  border:2px solid #60a5fa;
+  border-radius:22px;
+  padding:24px;
+  box-shadow:0 20px 50px rgba(0,0,0,.35);
+}
+.status{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:18px;
+  color:#bfdbfe;
+  font-weight:bold;
+}
+.question{
+  font-size:24px;
+  line-height:1.6;
+  margin:20px 0;
+}
+.spell{
+  font-size:38px;
+  text-align:center;
+  padding:18px;
+  margin:18px 0;
+  border-radius:18px;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);
+  font-weight:bold;
+  letter-spacing:.08em;
+}
+.choices{
+  display:grid;
+  gap:12px;
+}
+button{
+  border:none;
+  border-radius:14px;
+  padding:15px;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.2s;
+}
+.choice{
+  background:#f8fafc;
+  color:#0f172a;
+}
+.choice:hover{
+  transform:translateY(-2px);
+  background:#dbeafe;
+}
+.correct{
+  background:#22c55e!important;
+  color:#fff!important;
+}
+.wrong{
+  background:#ef4444!important;
+  color:#fff!important;
+}
+.result{
+  text-align:center;
+  font-size:22px;
+  margin-top:20px;
+  line-height:1.7;
+}
+.next{
+  margin-top:18px;
+  width:100%;
+  background:#facc15;
+  color:#111827;
+}
+.restart{
+  background:#38bdf8;
+  color:#082f49;
+  width:100%;
+  margin-top:16px;
+}
+.ad-box{
+  margin:22px 0;
+  padding:10px;
+  background:#fff;
+  border-radius:14px;
+}
+.small{
+  font-size:13px;
+  color:#cbd5e1;
+  text-align:center;
+  margin-top:14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🧙‍♂️ ドラクエ呪文クイズ</h1>
+  <p>呪文の効果を当てよう！</p>
+</header>
+
+<div class="container">
+
+  <div class="ad-box">
+    <!-- UIゲーム -->
+    <ins class="adsbygoogle"
+      style="display:block"
+      data-ad-client="ca-pub-8398161859137802"
+      data-ad-slot="6325875393"
+      data-ad-format="auto"
+      data-full-width-responsive="true"></ins>
+    <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+
+  <div class="card">
+    <div class="status">
+      <div id="count">1 / 10</div>
+      <div id="score">スコア：0</div>
+    </div>
+
+    <div class="question">この呪文の効果は？</div>
+    <div class="spell" id="spell">メラ</div>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="result" id="result"></div>
+    <button class="next" id="nextBtn" onclick="nextQuestion()" style="display:none;">次の問題へ</button>
+  </div>
+
+  <div class="small">
+    ※非公式ファン向けクイズです。
+  </div>
+</div>
+
+<script>
+const questions = [
+  { spell:"メラ", answer:"小さな火の玉で攻撃する", choices:["小さな火の玉で攻撃する","氷の刃で攻撃する","仲間を回復する","敵を眠らせる"] },
+  { spell:"ギラ", answer:"炎で敵グループを攻撃する", choices:["炎で敵グループを攻撃する","雷で単体攻撃する","守備力を上げる","毒を治す"] },
+  { spell:"ヒャド", answer:"氷の力で攻撃する", choices:["氷の力で攻撃する","炎の壁を作る","HPを回復する","敵を混乱させる"] },
+  { spell:"バギ", answer:"真空の刃で攻撃する", choices:["真空の刃で攻撃する","爆発で攻撃する","味方を復活させる","敵の呪文を封じる"] },
+  { spell:"イオ", answer:"爆発で敵全体を攻撃する", choices:["爆発で敵全体を攻撃する","炎で一体を攻撃する","味方の素早さを上げる","眠りを治す"] },
+  { spell:"ホイミ", answer:"HPを少し回復する", choices:["HPを少し回復する","MPを回復する","敵を倒す","守備力を下げる"] },
+  { spell:"ベホイミ", answer:"HPを中くらい回復する", choices:["HPを中くらい回復する","敵を眠らせる","仲間を透明にする","毒を与える"] },
+  { spell:"ザオラル", answer:"仲間を一定確率で復活させる", choices:["仲間を一定確率で復活させる","敵を即死させる","炎を防ぐ","敵を混乱させる"] },
+  { spell:"キアリー", answer:"毒を治す", choices:["毒を治す","眠りを治す","呪文を封じる","攻撃力を上げる"] },
+  { spell:"ルーラ", answer:"行ったことのある場所へ移動する", choices:["行ったことのある場所へ移動する","敵から逃げる","ダンジョンを明るくする","仲間を呼ぶ"] },
+  { spell:"リレミト", answer:"洞窟や塔から脱出する", choices:["洞窟や塔から脱出する","町へ瞬間移動する","敵の動きを止める","武器を強くする"] },
+  { spell:"ラリホー", answer:"敵を眠らせる", choices:["敵を眠らせる","敵を燃やす","味方を回復する","敵の守備力を上げる"] },
+  { spell:"マホトーン", answer:"敵の呪文を封じる", choices:["敵の呪文を封じる","味方の呪文を強くする","MPを回復する","敵を凍らせる"] },
+  { spell:"スカラ", answer:"味方一人の守備力を上げる", choices:["味方一人の守備力を上げる","敵の守備力を下げる","味方全員を回復する","敵を眠らせる"] },
+  { spell:"ルカニ", answer:"敵一体の守備力を下げる", choices:["敵一体の守備力を下げる","味方の守備力を上げる","敵を即死させる","毒を治す"] },
+  { spell:"バイキルト", answer:"味方一人の攻撃力を上げる", choices:["味方一人の攻撃力を上げる","敵の攻撃力を下げる","HPを全回復する","敵を眠らせる"] },
+  { spell:"メダパニ", answer:"敵を混乱させる", choices:["敵を混乱させる","敵を眠らせる","敵を凍らせる","敵を毒にする"] },
+  { spell:"ザキ", answer:"敵一体を即死させることがある", choices:["敵一体を即死させることがある","味方を復活させる","HPを回復する","炎で攻撃する"] },
+  { spell:"ベギラマ", answer:"強い炎で敵グループを攻撃する", choices:["強い炎で敵グループを攻撃する","氷で敵全体を攻撃する","味方の素早さを上げる","敵を眠らせる"] },
+  { spell:"マヒャド", answer:"強力な氷で敵全体を攻撃する", choices:["強力な氷で敵全体を攻撃する","強力な炎で攻撃する","仲間を復活させる","守備力を上げる"] }
+];
+
+let quiz = [];
+let current = 0;
+let score = 0;
+const total = 10;
+
+function shuffle(array){
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function startQuiz(){
+  quiz = shuffle([...questions]).slice(0,total);
+  current = 0;
+  score = 0;
+  document.getElementById("score").textContent = "スコア：0";
+  showQuestion();
+}
+
+function showQuestion(){
+  const q = quiz[current];
+  document.getElementById("count").textContent = `${current + 1} / ${total}`;
+  document.getElementById("spell").textContent = q.spell;
+  document.getElementById("result").textContent = "";
+  document.getElementById("nextBtn").style.display = "none";
+
+  const choicesBox = document.getElementById("choices");
+  choicesBox.innerHTML = "";
+
+  shuffle([...q.choices]).forEach(choice => {
+    const btn = document.createElement("button");
+    btn.className = "choice";
+    btn.textContent = choice;
+    btn.onclick = () => checkAnswer(btn, choice, q.answer);
+    choicesBox.appendChild(btn);
+  });
+}
+
+function checkAnswer(button, choice, answer){
+  const buttons = document.querySelectorAll(".choice");
+  buttons.forEach(btn => btn.disabled = true);
+
+  if(choice === answer){
+    button.classList.add("correct");
+    score++;
+    document.getElementById("score").textContent = `スコア：${score}`;
+    document.getElementById("result").textContent = "正解！";
+  }else{
+    button.classList.add("wrong");
+    buttons.forEach(btn => {
+      if(btn.textContent === answer){
+        btn.classList.add("correct");
+      }
+    });
+    document.getElementById("result").textContent = `不正解… 正解は「${answer}」`;
+  }
+
+  setTimeout(() => {
+    nextQuestion();
+  }, 1000);
+}
+
+function nextQuestion(){
+  current++;
+  if(current < total){
+    showQuestion();
+  }else{
+    showResult();
+  }
+}
+
+function showResult(){
+  const card = document.querySelector(".card");
+  let comment = "";
+
+  if(score === total){
+    comment = "呪文マスター級！完璧です。";
+  }else if(score >= 8){
+    comment = "かなり詳しい！勇者レベルです。";
+  }else if(score >= 5){
+    comment = "なかなかの冒険者レベル！";
+  }else{
+    comment = "まだ修行中。もう一度挑戦！";
+  }
+
+  card.innerHTML = `
+    <div class="result">
+      <h2>結果発表</h2>
+      <p>${total}問中 ${score}問正解！</p>
+      <p>${comment}</p>
+      <button class="restart" onclick="location.reload()">もう一度遊ぶ</button>
+    </div>
+  `;
+}
+
+startQuiz();
+</script>
+
+</body>
+</html>
